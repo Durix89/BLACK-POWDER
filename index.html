@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creador de Listas - Black Powder: Epic Battles Waterloo</title>
+  <!-- Tailwind CSS para utilidades responsivas y espaciado rápido -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías napoleónicas clásicas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       ESTILOS CLÁSICOS NAPOLEÓNICOS / PERGAMINO IMPERIAL
+       Paleta: Oro envejecido, Azul Imperial, Carmesí y Pergamino antiguo.
+       ========================================================================= */
+    :root {
+      --bg-parchment: #efe6d2;
+      --card-bg: #fcf8ee;
+      --border-tan: #bfa87e;
+      --accent-gold: #c59b27;
+      --accent-burgundy: #7a1f1f;
+      --accent-navy: #1b2f4b;
+      --text-dark: #231c15;
+      --text-muted: #5b4d3c;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    body {
+      font-family: "EB Garamond", "Georgia", serif;
+      background-color: var(--bg-parchment);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(197, 155, 39, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(27, 47, 75, 0.08), transparent 40%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(139, 115, 85, 0.03) 0px,
+          rgba(139, 115, 85, 0.03) 1px,
+          transparent 1px,
+          transparent 12px
+        );
+      color: var(--text-dark);
+      margin: 0;
+      padding: 18px;
+      line-height: 1.42;
+      font-size: 15px;
+    }
+
+    .font-serif-title {
+      font-family: "Cinzel", "Georgia", serif;
+    }
+
+    .paper-card {
+      background-color: var(--card-bg);
+      border: 1.5px solid var(--border-tan);
+      border-radius: 6px;
+      box-shadow:
+        0 4px 14px rgba(35, 28, 21, 0.10),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      position: relative;
+    }
+
+    .imperial-header {
+      background: linear-gradient(135deg, #1b2f4b 0%, #243e63 55%, #16263d 100%);
+      color: #f8f1e1;
+      border: 2px solid var(--accent-gold);
+      border-radius: 6px;
+      box-shadow: 0 6px 20px rgba(27, 47, 75, 0.25);
+    }
+
+    .gold-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #c59b27 20%, #e4c15a 50%, #c59b27 80%, transparent 100%);
+      border: none;
+    }
+
+    .btn-burgundy {
+      background: linear-gradient(180deg, #8f2626 0%, #6b1818 100%);
+      color: #fcf8ee;
+      border: 1px solid #c59b27;
+      font-family: "Cinzel", "Georgia", serif;
+      letter-spacing: 0.4px;
+      transition: filter 0.2s ease, transform 0.1s ease;
+    }
+    .btn-burgundy:hover {
+      filter: brightness(1.1);
+    }
+    .btn-burgundy:active {
+      transform: translateY(1px);
+    }
+
+    .btn-navy {
+      background: linear-gradient(180deg, #254066 0%, #172a45 100%);
+      color: #fcf8ee;
+      border: 1px solid #c59b27;
+      font-family: "Cinzel", "Georgia", serif;
+      letter-spacing: 0.4px;
+      transition: filter 0.2s ease, transform 0.1s ease;
+    }
+    .btn-navy:hover {
+      filter: brightness(1.12);
+    }
+    .btn-navy:active {
+      transform: translateY(1px);
+    }
+
+    .btn-outline {
+      background-color: #fcf8ee;
+      color: var(--text-dark);
+      border: 1px solid #b59d72;
+      font-family: "Cinzel", "Georgia", serif;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-outline:hover {
+      background-color: #efe5cf;
+      border-color: #c59b27;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      background-color: #fffdf8;
+      border: 1px solid #bfa87e;
+      color: var(--text-dark);
+      border-radius: 4px;
+      font-family: "EB Garamond", "Georgia", serif;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(197, 155, 39, 0.25);
+    }
+
+    /* Tabla de unidades dentro de cada brigada */
+    .unit-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .unit-table th {
+      background: linear-gradient(180deg, #e9dcc2 0%, #dfd0b2 100%);
+      border: 1px solid var(--border-tan);
+      font-family: "Cinzel", "Georgia", serif;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 7px 8px;
+      color: #231c15;
+    }
+    .unit-table td {
+      border: 1px solid #d9cbb0;
+      padding: 6px 8px;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    .unit-table tr:nth-child(even) td {
+      background-color: #f6efe0;
+    }
+    .unit-table tr:hover td {
+      background-color: #efe4cd;
+    }
+
+    .brigade-header {
+      background: linear-gradient(90deg, #efe4cd 0%, #e5d6b7 100%);
+      border-bottom: 2px solid #c59b27;
+    }
+
+    /* =========================================================================
+       ESTILOS DE IMPRESIÓN / PDF (A4)
+       Oculta botones, formularios y controles de edición al imprimir.
+       ========================================================================= */
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        font-size: 11px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .imperial-header {
+        background: #ffffff !important;
+        color: #1b2f4b !important;
+        border: 2px solid #1b2f4b !important;
+        box-shadow: none !important;
+      }
+      .paper-card {
+        box-shadow: none !important;
+        border: 1px solid #888 !important;
+        background-color: #ffffff !important;
+        margin-bottom: 12px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .brigade-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-only {
+        display: inline-block !important;
+      }
+      .print-input-clean {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        font-weight: bold !important;
+      }
+      .unit-table th {
+        background: #ebe4d5 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-5xl mx-auto">
+
+    <!-- =====================================================================
+         ENCABEZADO PRINCIPAL IMPERIAL Y BOTONES DE ACCIÓN
+         ===================================================================== -->
+    <header class="imperial-header p-5 mb-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <!-- Emblema SVG estilo águila / sol napoleónico minimalista -->
+          <div class="hidden sm:flex w-12 h-12 rounded-full items-center justify-center border-2 border-[#c59b27] bg-[#132238] shrink-0">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 fill-[#e4c15a]" aria-hidden="true">
+              <path d="M12 2l2.4 5.2L20 8l-4.2 3.8L17 17.5 12 14.6 7 17.5l1.2-5.7L4 8l5.6-.8L12 2zm-8 18h16v2H4v-2z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif-title text-2xl sm:text-3xl font-bold tracking-widest uppercase text-[#f6e8c3]">
+              Black Powder: Epic Battles
+            </h1>
+            <p class="italic text-sm tracking-wide text-[#d8c7a3]">
+              Despacho de Mando · Creador de Listas — Campaña de Waterloo
+            </p>
+          </div>
+        </div>
+
+        <!-- Barra de herramientas (oculta al imprimir) -->
+        <div class="no-print flex flex-wrap gap-2">
+          <button onclick="window.print()" class="btn-burgundy px-4 py-2 rounded text-xs font-bold uppercase cursor-pointer">
+            Guardar / Imprimir PDF
+          </button>
+          <button onclick="exportListJSON()" class="btn-navy px-3 py-2 rounded text-xs font-bold uppercase cursor-pointer">
+            Exportar JSON
+          </button>
+          <label class="btn-outline px-3 py-2 rounded text-xs font-bold uppercase cursor-pointer inline-flex items-center">
+            Importar JSON
+            <input type="file" id="importFileInput" accept=".json" class="hidden" onchange="importListJSON(event)">
+          </label>
+          <button onclick="openResetConfirm()" class="btn-outline px-3 py-2 rounded text-xs font-bold uppercase cursor-pointer text-red-900 border-red-300 hover:bg-red-50">
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <hr class="gold-divider my-4">
+
+      <!-- Datos editables del ejército -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-5">
+          <label class="block font-serif-title text-[11px] font-bold uppercase tracking-widest mb-1 no-print text-[#e4c15a]">
+            Nombre del Cuerpo de Ejército
+          </label>
+          <input
+            type="text"
+            id="armyName"
+            class="w-full px-3 py-2 text-base font-serif-title font-bold print-input-clean"
+            placeholder="Ej: Cuerpo de Ejército de Ney"
+            oninput="updateArmyMeta()"
+          >
+        </div>
+
+        <div class="md:col-span-4">
+          <label class="block font-serif-title text-[11px] font-bold uppercase tracking-widest mb-1 no-print text-[#e4c15a]">
+            Facción
+          </label>
+          <select id="armyFaction" class="w-full px-3 py-2 text-sm font-semibold print-input-clean" onchange="updateArmyMeta()">
+            <option value="Francia">Francia (Imperio)</option>
+            <option value="Gran Bretaña y Aliados">Gran Bretaña y Aliados</option>
+            <option value="Prusia">Reino de Prusia</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-3">
+          <label class="block font-serif-title text-[11px] font-bold uppercase tracking-widest mb-1 no-print text-[#e4c15a]">
+            Límite de puntos
+          </label>
+          <div class="flex gap-1.5">
+            <input
+              type="number"
+              id="pointsLimit"
+              min="100"
+              step="50"
+              class="w-full px-3 py-2 text-sm font-bold print-input-clean"
+              oninput="updateArmyMeta()"
+            >
+            <select onchange="setQuickLimit(this.value)" class="no-print px-2 py-2 text-xs font-semibold" title="Límites rápidos">
+              <option value="">Rápido</option>
+              <option value="500">500</option>
+              <option value="1000">1000</option>
+              <option value="1500">1500</option>
+              <option value="2000">2000</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen en tiempo real y barra visual de puntos -->
+      <div class="mt-4 pt-3 border-t border-[#c59b27]/40">
+        <div class="flex flex-wrap items-center justify-between gap-3 text-sm mb-2">
+          <div class="flex flex-wrap gap-5 text-[#f6e8c3]">
+            <span>
+              <strong class="font-serif-title uppercase text-xs tracking-wider text-[#e4c15a]">Puntos:</strong>
+              <span id="totalPointsDisplay" class="font-bold text-lg text-white">0</span>
+              / <span id="limitPointsDisplay">1500</span>
+            </span>
+            <span><strong class="font-serif-title uppercase text-xs tracking-wider text-[#e4c15a]">Brigadas:</strong> <span id="totalBrigadesDisplay" class="font-bold text-white">0</span></span>
+            <span><strong class="font-serif-title uppercase text-xs tracking-wider text-[#e4c15a]">Unidades:</strong> <span id="totalUnitsDisplay" class="font-bold text-white">0</span></span>
+          </div>
+          <span id="pointsStatusBadge" class="font-serif-title text-[11px] font-bold px-3 py-1 rounded-full bg-[#fcf8ee] text-[#1b2f4b] border border-[#c59b27]">
+            Dentro del límite
+          </span>
+        </div>
+
+        <div class="w-full h-2.5 rounded-full overflow-hidden border border-[#c59b27]/70 bg-[#132238] no-print">
+          <div
+            id="pointsProgressBar"
+            class="h-full transition-all duration-300"
+            style="width: 0%; background-color: #c59b27;"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         CONTENEDOR DE BRIGADAS
+         ===================================================================== -->
+    <main id="brigadesContainer" class="space-y-4">
+      <!-- Se rellena dinámicamente con JavaScript -->
+    </main>
+
+    <!-- Botón para añadir nueva brigada -->
+    <div class="no-print mt-5 flex justify-center">
+      <button onclick="addBrigade()" class="btn-navy px-6 py-3 rounded-md text-sm font-bold shadow cursor-pointer">
+        + Añadir Brigada
+      </button>
+    </div>
+
+    <footer class="mt-8 text-center text-xs italic no-print" style="color: #5c5042;">
+      Guardado automáticamente en tu navegador (localStorage). Edita las plantillas de unidades directamente en la sección <code>UNIT_TEMPLATES</code> del código HTML.
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: AÑADIR / EDITAR UNIDAD
+       ======================================================================= -->
+  <div id="unitModal" class="no-print fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="paper-card w-full max-w-2xl max-h-[92vh] overflow-y-auto p-5 border-t-4" style="border-top-color: #223a5e;">
+      <div class="flex items-center justify-between border-b border-[#dfd4be] pb-3 mb-4">
+        <h2 id="unitModalTitle" class="font-serif-title text-xl font-bold" style="color: #223a5e;">Añadir Unidad</h2>
+        <button onclick="closeUnitModal()" class="text-xl font-bold px-2 hover:text-red-800 cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Plantillas rápidas de unidades napoleónicas -->
+      <div class="mb-4">
+        <p class="text-xs font-bold uppercase tracking-wider mb-2" style="color: #5c5042;">
+          Plantillas rápidas (un clic para rellenar):
+        </p>
+        <div id="templateButtons" class="flex flex-wrap gap-1.5">
+          <!-- Botones generados desde UNIT_TEMPLATES -->
+        </div>
+      </div>
+
+      <form id="unitForm" onsubmit="saveUnit(event)" class="space-y-3">
+        <input type="hidden" id="editBrigadeId">
+        <input type="hidden" id="editUnitId">
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div class="sm:col-span-6">
+            <label class="block text-xs font-bold mb-1">Nombre de la unidad *</label>
+            <input type="text" id="unitName" required class="w-full px-3 py-2 text-sm" placeholder="Ej: 1er Reg. de Infantería de Línea">
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold mb-1">Tipo</label>
+            <select id="unitType" class="w-full px-2 py-2 text-sm" onchange="autoUpdateStamina()">
+              <option value="Infantería">Infantería</option>
+              <option value="Caballería">Caballería</option>
+              <option value="Artillería">Artillería</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold mb-1">Tamaño</label>
+            <select id="unitSize" class="w-full px-2 py-2 text-sm" onchange="autoUpdateStamina()">
+              <option value="Estándar">Estándar</option>
+              <option value="Grande">Grande</option>
+              <option value="Pequeña">Pequeña</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Puntos</label>
+            <input type="number" id="unitPoints" min="0" value="40" class="w-full px-2 py-1.5 text-sm text-center font-bold">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" title="Automática según tamaño/tipo">Resistencia</label>
+            <input type="number" id="unitStamina" min="1" value="3" class="w-full px-2 py-1.5 text-sm text-center font-bold bg-[#f4efe4]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Alcance</label>
+            <input type="text" id="unitRange" value='18"' class="w-full px-2 py-1.5 text-sm text-center" placeholder='18"'>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Combate</label>
+            <input type="text" id="unitClash" value="6" class="w-full px-2 py-1.5 text-sm text-center" placeholder="6">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Disparo</label>
+            <input type="text" id="unitFire" value="3" class="w-full px-2 py-1.5 text-sm text-center" placeholder="3">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Moral</label>
+            <input type="text" id="unitMorale" value="4+" class="w-full px-2 py-1.5 text-sm text-center" placeholder="4+">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">Reglas especiales (separadas por comas)</label>
+          <input type="text" id="unitSpecial" class="w-full px-3 py-2 text-sm" placeholder="Ej: Primer disparo, Formar cuadro, Valiente">
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-[#dfd4be]">
+          <button type="button" onclick="closeUnitModal()" class="btn-outline px-4 py-2 rounded-md text-sm font-semibold cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-burgundy px-5 py-2 rounded-md text-sm font-semibold cursor-pointer">
+            Guardar unidad
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL: CONFIRMACIÓN (Reemplaza alert/confirm)
+       ======================================================================= -->
+  <div id="confirmModal" class="no-print fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="paper-card w-full max-w-md p-5 border-t-4" style="border-top-color: #7c2d23;">
+      <h3 id="confirmTitle" class="font-serif-title text-lg font-bold mb-2" style="color: #7c2d23;">Confirmar acción</h3>
+      <p id="confirmMessage" class="text-sm mb-5" style="color: #2b241d;"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="btn-outline px-4 py-2 rounded-md text-sm font-semibold cursor-pointer">
+          Cancelar
+        </button>
+        <button id="confirmActionBtn" class="btn-burgundy px-4 py-2 rounded-md text-sm font-semibold cursor-pointer">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso flotante (toast) -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 px-4 py-2.5 rounded-md shadow-lg text-sm font-semibold text-white opacity-0 pointer-events-none transition-opacity duration-300 z-50" style="background-color: #223a5e;">
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PLANTILLAS RÁPIDAS DE UNIDADES
+       ========================================================================= */
+    const UNIT_TEMPLATES = [
+      {
+        label: "Infantería de Línea",
+        name: "Infantería de Línea",
+        type: "Infantería",
+        size: "Estándar",
+        points: 40,
+        stamina: 3,
+        range: '18"',
+        clash: "6",
+        fire: "3",
+        morale: "4+",
+        special: "Primer disparo, Formar cuadro"
+      },
+      {
+        label: "Voltigeurs / Escaramuzadores",
+        name: "Voltigeurs / Hostigadores",
+        type: "Infantería",
+        size: "Pequeña",
+        points: 28,
+        stamina: 2,
+        range: '18"',
+        clash: "3",
+        fire: "2",
+        morale: "4+",
+        special: "Incursores"
+      },
+      {
+        label: "Granaderos",
+        name: "Granaderos de Élite",
+        type: "Infantería",
+        size: "Estándar",
+        points: 52,
+        stamina: 3,
+        range: '18"',
+        clash: "7",
+        fire: "3",
+        morale: "3+",
+        special: "Élite, Tozudo, Formar cuadro"
+      },
+      {
+        label: "Coraceros / Cab. Pesada",
+        name: "Coraceros (Caballería Pesada)",
+        type: "Caballería",
+        size: "Estándar",
+        points: 58,
+        stamina: 3,
+        range: "-",
+        clash: "8",
+        fire: "-",
+        morale: "3+",
+        special: "Caballería pesada, Carga Feroz"
+      },
+      {
+        label: "Húsares / Cab. Ligera",
+        name: "Húsares (Caballería Ligera)",
+        type: "Caballería",
+        size: "Pequeña",
+        points: 35,
+        stamina: 2,
+        range: '12"',
+        clash: "5",
+        fire: "1",
+        morale: "4+",
+        special: "Incursores"
+      },
+      {
+        label: "Artillería a pie",
+        name: "Batería de Artillería a pie",
+        type: "Artillería",
+        size: "Estándar",
+        points: 30,
+        stamina: 2,
+        range: '48"',
+        clash: "1",
+        fire: "3-2-1",
+        morale: "4+",
+        special: "Bala rasa"
+      },
+      {
+        label: "Artillería a caballo",
+        name: "Batería de Artillería a caballo",
+        type: "Artillería",
+        size: "Estándar",
+        points: 35,
+        stamina: 2,
+        range: '36"',
+        clash: "1",
+        fire: "3-2-1",
+        morale: "4+",
+        special: "Movimiento rápido"
+      }
+    ];
+
+    const STORAGE_KEY = "bp_epic_waterloo_army_v1";
+
+    /* =========================================================================
+       2. ESTADO INICIAL DE LA APLICACIÓN
+       ========================================================================= */
+    function getDefaultArmy() {
+      return {
+        name: "Mi Ejército de Waterloo",
+        faction: "Francia",
+        pointsLimit: 1500,
+        brigades: [
+          {
+            id: generateId(),
+            name: "1ª Brigada de Infantería",
+            commander: "Comandante de Brigada",
+            commandValue: 8,
+            notes: "",
+            units: [
+              {
+                id: generateId(),
+                name: "1er Reg. de Infantería de Línea",
+                type: "Infantería",
+                size: "Estándar",
+                points: 40,
+                stamina: 3,
+                range: '18"',
+                clash: "6",
+                fire: "3",
+                morale: "4+",
+                special: "Primer disparo, Formar cuadro"
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    let army = loadArmy();
+    let pendingConfirmCallback = null;
+
+    function generateId() {
+      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    /* =========================================================================
+       3. PERSISTENCIA EN LOCALSTORAGE
+       ========================================================================= */
+    function saveArmy() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(army));
+      } catch (err) {
+        console.error("Error al guardar en localStorage:", err);
+      }
+    }
+
+    function loadArmy() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultArmy();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.brigades)) return getDefaultArmy();
+        return parsed;
+      } catch (err) {
+        console.error("Error al leer localStorage:", err);
+        return getDefaultArmy();
+      }
+    }
+
+    /* =========================================================================
+       4. CÁLCULO AUTOMÁTICO DE RESISTENCIA
+       ========================================================================= */
+    function calculateStamina(type, size) {
+      if (type === "Artillería") return 2;
+      if (size === "Grande") return 4;
+      if (size === "Pequeña") return 2;
+      return 3;
+    }
+
+    function autoUpdateStamina() {
+      const type = document.getElementById("unitType").value;
+      const size = document.getElementById("unitSize").value;
+      document.getElementById("unitStamina").value = calculateStamina(type, size);
+    }
+
+    /* =========================================================================
+       5. RENDERIZADO DE LA INTERFAZ
+       ========================================================================= */
+    function renderAll() {
+      document.getElementById("armyName").value = army.name || "";
+      document.getElementById("armyFaction").value = army.faction || "Francia";
+      document.getElementById("pointsLimit").value = army.pointsLimit || 1500;
+
+      const container = document.getElementById("brigadesContainer");
+      container.innerHTML = "";
+
+      if (army.brigades.length === 0) {
+        container.innerHTML = `
+          <div class="paper-card p-8 text-center italic" style="color: #5c5042;">
+            No hay brigadas todavía. Pulsa <strong>«+ Añadir Brigada»</strong> para empezar tu lista.
+          </div>
+        `;
+      } else {
+        army.brigades.forEach((brigade) => {
+          const brigadePoints = brigade.units.reduce((sum, u) => sum + (Number(u.points) || 0), 0);
+          const card = document.createElement("section");
+          card.className = "paper-card brigade-card overflow-hidden";
+
+          const unitsRowsHtml = brigade.units.length === 0
+            ? `<tr><td colspan="10" class="text-center italic py-4" style="color: #5c5042;">Sin unidades en esta brigada.</td></tr>`
+            : brigade.units.map((u) => `
+                <tr>
+                  <td class="font-semibold">${escapeHtml(u.name)}</td>
+                  <td class="text-center">${escapeHtml(u.type)}</td>
+                  <td class="text-center">${escapeHtml(u.size)}</td>
+                  <td class="text-center font-bold">${Number(u.stamina) || 0}</td>
+                  <td class="text-center">${escapeHtml(u.range || "-")}</td>
+                  <td class="text-center">${escapeHtml(u.clash || "-")} / ${escapeHtml(u.fire || "-")}</td>
+                  <td class="text-center">${escapeHtml(u.morale || "-")}</td>
+                  <td class="text-xs" style="color: #5c5042;">${escapeHtml(u.special || "-")}</td>
+                  <td class="text-center font-bold" style="color: #223a5e;">${Number(u.points) || 0}</td>
+                  <td class="no-print text-center whitespace-nowrap">
+                    <button onclick="openEditUnitModal('${brigade.id}', '${u.id}')" class="text-xs px-2 py-1 rounded border border-[#b8ab92] hover:bg-[#ebe4d5] mr-1 cursor-pointer" title="Editar unidad">
+                      Editar
+                    </button>
+                    <button onclick="confirmDeleteUnit('${brigade.id}', '${u.id}')" class="text-xs px-2 py-1 rounded border border-red-300 text-red-800 hover:bg-red-50 cursor-pointer" title="Eliminar unidad">
+                      ✕
+                    </button>
+                  </td>
+                </tr>
+              `).join("");
+
+          card.innerHTML = `
+            <div class="p-4 brigade-header">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                  <input
+                    type="text"
+                    value="${escapeHtml(brigade.name)}"
+                    oninput="updateBrigadeField('${brigade.id}', 'name', this.value)"
+                    class="font-serif-title text-lg font-bold px-2 py-1 print-input-clean flex-1"
+                    style="color: #7a1f1f;"
+                    placeholder="Nombre de la brigada"
+                  >
+                  <span class="font-serif-title text-xs font-bold px-3 py-1 rounded bg-[#fcf8ee] border border-[#c59b27] whitespace-nowrap" style="color: #1b2f4b;">
+                    ${brigadePoints} PTS
+                  </span>
+                </div>
+                <div class="no-print flex items-center gap-2">
+                  <button onclick="openAddUnitModal('${brigade.id}')" class="btn-navy px-3 py-1.5 rounded text-xs font-bold cursor-pointer">
+                    + Añadir Unidad
+                  </button>
+                  <button onclick="confirmDeleteBrigade('${brigade.id}')" class="btn-outline px-2.5 py-1.5 rounded text-xs font-semibold text-red-800 border-red-300 hover:bg-red-50 cursor-pointer">
+                    Eliminar brigada
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 mt-3">
+                <div class="sm:col-span-5">
+                  <input
+                    type="text"
+                    value="${escapeHtml(brigade.commander || "")}"
+                    oninput="updateBrigadeField('${brigade.id}', 'commander', this.value)"
+                    class="w-full px-2 py-1 text-xs print-input-clean"
+                    placeholder="Nombre del comandante"
+                  >
+                </div>
+                <div class="sm:col-span-2 flex items-center gap-1.5">
+                  <label class="text-xs font-bold whitespace-nowrap" style="color: #5c5042;">Mando:</label>
+                  <select onchange="updateBrigadeField('${brigade.id}', 'commandValue', Number(this.value))" class="w-full px-1.5 py-1 text-xs font-bold print-input-clean">
+                    ${[10, 9, 8, 7, 6, 5].map(v => `<option value="${v}" ${Number(brigade.commandValue) === v ? "selected" : ""}>${v}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="sm:col-span-5">
+                  <input
+                    type="text"
+                    value="${escapeHtml(brigade.notes || "")}"
+                    oninput="updateBrigadeField('${brigade.id}', 'notes', this.value)"
+                    class="w-full px-2 py-1 text-xs italic print-input-clean"
+                    placeholder="Notas de la brigada (opcional)"
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="unit-table">
+                <thead>
+                  <tr>
+                    <th class="text-left">Unidad</th>
+                    <th class="text-center">Tipo</th>
+                    <th class="text-center">Tamaño</th>
+                    <th class="text-center" title="Resistencia">Res.</th>
+                    <th class="text-center">Alc.</th>
+                    <th class="text-center">C / D</th>
+                    <th class="text-center">Moral</th>
+                    <th class="text-left">Reglas especiales</th>
+                    <th class="text-center">Pts</th>
+                    <th class="no-print text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${unitsRowsHtml}
+                </tbody>
+              </table>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const totalBrigades = army.brigades.length;
+      const totalUnits = army.brigades.reduce((sum, b) => sum + b.units.length, 0);
+      const totalPoints = army.brigades.reduce(
+        (sum, b) => sum + b.units.reduce((s, u) => s + (Number(u.points) || 0), 0),
+        0
+      );
+      const limit = Number(army.pointsLimit) || 1;
+      const percent = Math.min(100, Math.round((totalPoints / limit) * 100));
+
+      document.getElementById("totalPointsDisplay").textContent = totalPoints;
+      document.getElementById("limitPointsDisplay").textContent = army.pointsLimit;
+      document.getElementById("totalBrigadesDisplay").textContent = totalBrigades;
+      document.getElementById("totalUnitsDisplay").textContent = totalUnits;
+
+      const bar = document.getElementById("pointsProgressBar");
+      const badge = document.getElementById("pointsStatusBadge");
+      bar.style.width = percent + "%";
+
+      if (totalPoints > army.pointsLimit) {
+        bar.style.backgroundColor = "#7c2d23";
+        badge.textContent = `Excedido (+${totalPoints - army.pointsLimit} pts)`;
+        badge.style.backgroundColor = "#fde8e8";
+        badge.style.color = "#7c2d23";
+      } else if (totalPoints === Number(army.pointsLimit)) {
+        bar.style.backgroundColor = "#2f6b3b";
+        badge.textContent = "Límite exacto";
+        badge.style.backgroundColor = "#e6f4ea";
+        badge.style.color = "#2f6b3b";
+      } else {
+        bar.style.backgroundColor = "#223a5e";
+        badge.textContent = `Quedan ${army.pointsLimit - totalPoints} pts`;
+        badge.style.backgroundColor = "#ebe4d5";
+        badge.style.color = "#5c5042";
+      }
+    }
+
+    /* =========================================================================
+       6. GESTIÓN DE METADATOS, BRIGADAS, UNIDADES Y ARCHIVOS
+       ========================================================================= */
+    function updateArmyMeta() {
+      army.name = document.getElementById("armyName").value;
+      army.faction = document.getElementById("armyFaction").value;
+      army.pointsLimit = Math.max(0, Number(document.getElementById("pointsLimit").value) || 0);
+      saveArmy();
+      updateSummary();
+    }
+
+    function setQuickLimit(val) {
+      if (!val) return;
+      document.getElementById("pointsLimit").value = val;
+      updateArmyMeta();
+    }
+
+    function addBrigade() {
+      const nextNum = army.brigades.length + 1;
+      army.brigades.push({
+        id: generateId(),
+        name: `${nextNum}ª Brigada`,
+        commander: "Comandante",
+        commandValue: 8,
+        notes: "",
+        units: []
+      });
+      saveArmy();
+      renderAll();
+      showToast("Brigada añadida");
+    }
+
+    function updateBrigadeField(brigadeId, field, value) {
+      const brigade = army.brigades.find((b) => b.id === brigadeId);
+      if (!brigade) return;
+      brigade[field] = value;
+      saveArmy();
+    }
+
+    function confirmDeleteBrigade(brigadeId) {
+      const brigade = army.brigades.find((b) => b.id === brigadeId);
+      if (!brigade) return;
+      openConfirmModal(
+        "Eliminar brigada",
+        `¿Seguro que quieres eliminar «${brigade.name}» y todas sus unidades?`,
+        () => {
+          army.brigades = army.brigades.filter((b) => b.id !== brigadeId);
+          saveArmy();
+          renderAll();
+          showToast("Brigada eliminada");
+        }
+      );
+    }
+
+    function initTemplates() {
+      const container = document.getElementById("templateButtons");
+      container.innerHTML = "";
+      UNIT_TEMPLATES.forEach((tpl, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-outline px-2.5 py-1 rounded text-xs font-semibold cursor-pointer";
+        btn.textContent = tpl.label;
+        btn.onclick = () => applyTemplate(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    function applyTemplate(idx) {
+      const tpl = UNIT_TEMPLATES[idx];
+      if (!tpl) return;
+      document.getElementById("unitName").value = tpl.name;
+      document.getElementById("unitType").value = tpl.type;
+      document.getElementById("unitSize").value = tpl.size;
+      document.getElementById("unitPoints").value = tpl.points;
+      document.getElementById("unitStamina").value = tpl.stamina;
+      document.getElementById("unitRange").value = tpl.range;
+      document.getElementById("unitClash").value = tpl.clash;
+      document.getElementById("unitFire").value = tpl.fire;
+      document.getElementById("unitMorale").value = tpl.morale;
+      document.getElementById("unitSpecial").value = tpl.special;
+    }
+
+    function openAddUnitModal(brigadeId) {
+      document.getElementById("unitModalTitle").textContent = "Añadir Unidad";
+      document.getElementById("editBrigadeId").value = brigadeId;
+      document.getElementById("editUnitId").value = "";
+      document.getElementById("unitForm").reset();
+      document.getElementById("unitType").value = "Infantería";
+      document.getElementById("unitSize").value = "Estándar";
+      document.getElementById("unitPoints").value = 40;
+      document.getElementById("unitStamina").value = 3;
+      document.getElementById("unitRange").value = '18"';
+      document.getElementById("unitClash").value = "6";
+      document.getElementById("unitFire").value = "3";
+      document.getElementById("unitMorale").value = "4+";
+      document.getElementById("unitSpecial").value = "";
+      const modal = document.getElementById("unitModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("unitName").focus();
+    }
+
+    function openEditUnitModal(brigadeId, unitId) {
+      const brigade = army.brigades.find((b) => b.id === brigadeId);
+      const unit = brigade ? brigade.units.find((u) => u.id === unitId) : null;
+      if (!unit) return;
+
+      document.getElementById("unitModalTitle").textContent = "Editar Unidad";
+      document.getElementById("editBrigadeId").value = brigadeId;
+      document.getElementById("editUnitId").value = unitId;
+      document.getElementById("unitName").value = unit.name;
+      document.getElementById("unitType").value = unit.type;
+      document.getElementById("unitSize").value = unit.size;
+      document.getElementById("unitPoints").value = unit.points;
+      document.getElementById("unitStamina").value = unit.stamina;
+      document.getElementById("unitRange").value = unit.range || "";
+      document.getElementById("unitClash").value = unit.clash || "";
+      document.getElementById("unitFire").value = unit.fire || "";
+      document.getElementById("unitMorale").value = unit.morale || "";
+      document.getElementById("unitSpecial").value = unit.special || "";
+
+      const modal = document.getElementById("unitModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeUnitModal() {
+      const modal = document.getElementById("unitModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveUnit(event) {
+      event.preventDefault();
+      const brigadeId = document.getElementById("editBrigadeId").value;
+      const unitId = document.getElementById("editUnitId").value;
+      const brigade = army.brigades.find((b) => b.id === brigadeId);
+      if (!brigade) return;
+
+      const unitData = {
+        id: unitId || generateId(),
+        name: document.getElementById("unitName").value.trim(),
+        type: document.getElementById("unitType").value,
+        size: document.getElementById("unitSize").value,
+        points: Math.max(0, Number(document.getElementById("unitPoints").value) || 0),
+        stamina: Math.max(1, Number(document.getElementById("unitStamina").value) || 2),
+        range: document.getElementById("unitRange").value.trim(),
+        clash: document.getElementById("unitClash").value.trim(),
+        fire: document.getElementById("unitFire").value.trim(),
+        morale: document.getElementById("unitMorale").value.trim(),
+        special: document.getElementById("unitSpecial").value.trim()
+      };
+
+      if (unitId) {
+        const idx = brigade.units.findIndex((u) => u.id === unitId);
+        if (idx !== -1) brigade.units[idx] = unitData;
+        showToast("Unidad actualizada");
+      } else {
+        brigade.units.push(unitData);
+        showToast("Unidad añadida");
+      }
+
+      saveArmy();
+      renderAll();
+      closeUnitModal();
+    }
+
+    function confirmDeleteUnit(brigadeId, unitId) {
+      const brigade = army.brigades.find((b) => b.id === brigadeId);
+      const unit = brigade ? brigade.units.find((u) => u.id === unitId) : null;
+      if (!unit) return;
+      openConfirmModal(
+        "Eliminar unidad",
+        `¿Seguro que quieres eliminar «${unit.name}»?`,
+        () => {
+          brigade.units = brigade.units.filter((u) => u.id !== unitId);
+          saveArmy();
+          renderAll();
+          showToast("Unidad eliminada");
+        }
+      );
+    }
+
+    function exportListJSON() {
+      try {
+        const safeName = (army.name || "lista_waterloo").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+        const blob = new Blob([JSON.stringify(army, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${safeName}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Lista exportada en JSON");
+      } catch (err) {
+        console.error("Error al exportar JSON:", err);
+        showToast("No se pudo exportar el archivo");
+      }
+    }
+
+    function importListJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.brigades)) {
+            showToast("El archivo JSON no tiene un formato válido");
+            return;
+          }
+          army = parsed;
+          saveArmy();
+          renderAll();
+          showToast("Lista importada correctamente");
+        } catch (err) {
+          console.error("Error al importar JSON:", err);
+          showToast("Error al leer el archivo JSON");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function openResetConfirm() {
+      openConfirmModal(
+        "Reiniciar lista",
+        "¿Quieres borrar la lista actual y empezar una nueva? Esta acción no se puede deshacer.",
+        () => {
+          army = getDefaultArmy();
+          saveArmy();
+          renderAll();
+          showToast("Nueva lista iniciada");
+        }
+      );
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById("confirmModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      const modal = document.getElementById("confirmModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    document.getElementById("confirmActionBtn").addEventListener("click", () => {
+      if (typeof pendingConfirmCallback === "function") {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* Inicialización al cargar la página */
+    window.addEventListener("DOMContentLoaded", () => {
+      initTemplates();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
