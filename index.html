@@ -132,6 +132,13 @@
       font-family: "EB Garamond", "Georgia", serif;
     }
 
+    /* Color de letra negro en el selector de facciones para máxima legibilidad */
+    #armyFaction,
+    #armyFaction option {
+      color: #000000;
+      background-color: #fffdf8;
+    }
+
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent-gold);
@@ -283,7 +290,7 @@
           <label class="block font-serif-title text-[11px] font-bold uppercase tracking-widest mb-1 no-print text-[#e4c15a]">
             Facción
           </label>
-          <select id="armyFaction" class="w-full px-3 py-2 text-sm font-semibold print-input-clean" onchange="updateArmyMeta()">
+          <select id="armyFaction" class="w-full px-3 py-2 text-sm font-semibold print-input-clean" onchange="handleFactionChange()">
             <option value="Francia">Francia (Imperio)</option>
             <option value="Gran Bretaña y Aliados">Gran Bretaña y Aliados</option>
             <option value="Prusia">Reino de Prusia</option>
@@ -356,7 +363,7 @@
     </div>
 
     <footer class="mt-8 text-center text-xs italic no-print" style="color: #5c5042;">
-      Guardado automáticamente en tu navegador (localStorage). Edita las plantillas de unidades directamente en la sección <code>UNIT_TEMPLATES</code> del código HTML.
+      Guardado automáticamente en tu navegador (localStorage). Edita las plantillas de unidades directamente en la sección <code>FACTION_TEMPLATES</code> del código HTML.
     </footer>
   </div>
 
@@ -376,7 +383,7 @@
           Plantillas rápidas (un clic para rellenar):
         </p>
         <div id="templateButtons" class="flex flex-wrap gap-1.5">
-          <!-- Botones generados desde UNIT_TEMPLATES -->
+          <!-- Botones generados desde FACTION_TEMPLATES -->
         </div>
       </div>
 
@@ -475,101 +482,276 @@
 
   <script>
     /* =========================================================================
-       1. PLANTILLAS RÁPIDAS DE UNIDADES
+       1. PLANTILLAS RÁPIDAS DE UNIDADES POR FACCIÓN
        ========================================================================= */
-    const UNIT_TEMPLATES = [
-      {
-        label: "Infantería de Línea",
-        name: "Infantería de Línea",
-        type: "Infantería",
-        size: "Estándar",
-        points: 40,
-        stamina: 3,
-        range: '18"',
-        clash: "6",
-        fire: "3",
-        morale: "4+",
-        special: "Primer disparo, Formar cuadro"
-      },
-      {
-        label: "Voltigeurs / Escaramuzadores",
-        name: "Voltigeurs / Hostigadores",
-        type: "Infantería",
-        size: "Pequeña",
-        points: 28,
-        stamina: 2,
-        range: '18"',
-        clash: "3",
-        fire: "2",
-        morale: "4+",
-        special: "Incursores"
-      },
-      {
-        label: "Granaderos",
-        name: "Granaderos de Élite",
-        type: "Infantería",
-        size: "Estándar",
-        points: 52,
-        stamina: 3,
-        range: '18"',
-        clash: "7",
-        fire: "3",
-        morale: "3+",
-        special: "Élite, Tozudo, Formar cuadro"
-      },
-      {
-        label: "Coraceros / Cab. Pesada",
-        name: "Coraceros (Caballería Pesada)",
-        type: "Caballería",
-        size: "Estándar",
-        points: 58,
-        stamina: 3,
-        range: "-",
-        clash: "8",
-        fire: "-",
-        morale: "3+",
-        special: "Caballería pesada, Carga Feroz"
-      },
-      {
-        label: "Húsares / Cab. Ligera",
-        name: "Húsares (Caballería Ligera)",
-        type: "Caballería",
-        size: "Pequeña",
-        points: 35,
-        stamina: 2,
-        range: '12"',
-        clash: "5",
-        fire: "1",
-        morale: "4+",
-        special: "Incursores"
-      },
-      {
-        label: "Artillería a pie",
-        name: "Batería de Artillería a pie",
-        type: "Artillería",
-        size: "Estándar",
-        points: 30,
-        stamina: 2,
-        range: '48"',
-        clash: "1",
-        fire: "3-2-1",
-        morale: "4+",
-        special: "Bala rasa"
-      },
-      {
-        label: "Artillería a caballo",
-        name: "Batería de Artillería a caballo",
-        type: "Artillería",
-        size: "Estándar",
-        points: 35,
-        stamina: 2,
-        range: '36"',
-        clash: "1",
-        fire: "3-2-1",
-        morale: "4+",
-        special: "Movimiento rápido"
-      }
-    ];
+    const FACTION_TEMPLATES = {
+      "Francia": [
+        {
+          label: "Infantería de Línea",
+          name: "Infantería de Línea",
+          type: "Infantería",
+          size: "Estándar",
+          points: 40,
+          stamina: 3,
+          range: '18"',
+          clash: "6",
+          fire: "3",
+          morale: "4+",
+          special: "Primer disparo, Formar cuadro"
+        },
+        {
+          label: "Voltigeurs / Escaramuzadores",
+          name: "Voltigeurs / Hostigadores",
+          type: "Infantería",
+          size: "Pequeña",
+          points: 28,
+          stamina: 2,
+          range: '18"',
+          clash: "3",
+          fire: "2",
+          morale: "4+",
+          special: "Incursores"
+        },
+        {
+          label: "Granaderos",
+          name: "Granaderos de Élite",
+          type: "Infantería",
+          size: "Estándar",
+          points: 52,
+          stamina: 3,
+          range: '18"',
+          clash: "7",
+          fire: "3",
+          morale: "3+",
+          special: "Élite, Tozudo, Formar cuadro"
+        },
+        {
+          label: "Coraceros / Cab. Pesada",
+          name: "Coraceros (Caballería Pesada)",
+          type: "Caballería",
+          size: "Estándar",
+          points: 58,
+          stamina: 3,
+          range: "-",
+          clash: "8",
+          fire: "-",
+          morale: "3+",
+          special: "Caballería pesada, Carga Feroz"
+        },
+        {
+          label: "Húsares / Cab. Ligera",
+          name: "Húsares (Caballería Ligera)",
+          type: "Caballería",
+          size: "Pequeña",
+          points: 35,
+          stamina: 2,
+          range: '12"',
+          clash: "5",
+          fire: "1",
+          morale: "4+",
+          special: "Incursores"
+        },
+        {
+          label: "Artillería a pie",
+          name: "Batería de Artillería a pie",
+          type: "Artillería",
+          size: "Estándar",
+          points: 30,
+          stamina: 2,
+          range: '48"',
+          clash: "1",
+          fire: "3-2-1",
+          morale: "4+",
+          special: "Bala rasa"
+        },
+        {
+          label: "Artillería a caballo",
+          name: "Batería de Artillería a caballo",
+          type: "Artillería",
+          size: "Estándar",
+          points: 35,
+          stamina: 2,
+          range: '36"',
+          clash: "1",
+          fire: "3-2-1",
+          morale: "4+",
+          special: "Movimiento rápido"
+        }
+      ],
+      "Gran Bretaña y Aliados": [
+        {
+          label: "Infantería de Línea Británica",
+          name: "Regimiento de Infantería de Línea",
+          type: "Infantería",
+          size: "Estándar",
+          points: 44,
+          stamina: 3,
+          range: '18"',
+          clash: "6",
+          fire: "4",
+          morale: "4+",
+          special: "Primer disparo, Formar cuadro, Firmes"
+        },
+        {
+          label: "Rifles / 95th Rifles",
+          name: "95th Rifles (Tiradores)",
+          type: "Infantería",
+          size: "Pequeña",
+          points: 34,
+          stamina: 2,
+          range: '24"',
+          clash: "4",
+          fire: "3",
+          morale: "4+",
+          special: "Incursores, Tirador curtido"
+        },
+        {
+          label: "Guardias de Foot",
+          name: "Guardias de Foot (Hougoumont)",
+          type: "Infantería",
+          size: "Estándar",
+          points: 54,
+          stamina: 3,
+          range: '18"',
+          clash: "7",
+          fire: "4",
+          morale: "3+",
+          special: "Élite, Tozudo, Formar cuadro"
+        },
+        {
+          label: "Life Guards / Cab. Pesada",
+          name: "Household Cavalry (Cab. Pesada)",
+          type: "Caballería",
+          size: "Estándar",
+          points: 60,
+          stamina: 3,
+          range: "-",
+          clash: "8",
+          fire: "-",
+          morale: "3+",
+          special: "Caballería pesada, Carga decidida"
+        },
+        {
+          label: "Dragones Ligeros / KGL",
+          name: "Dragones Ligeros KGL",
+          type: "Caballería",
+          size: "Pequeña",
+          points: 36,
+          stamina: 2,
+          range: '12"',
+          clash: "5",
+          fire: "1",
+          morale: "4+",
+          special: "Incursores"
+        },
+        {
+          label: "Artillería Real a pie",
+          name: "Batería Real de Artillería a pie",
+          type: "Artillería",
+          size: "Estándar",
+          points: 30,
+          stamina: 2,
+          range: '48"',
+          clash: "1",
+          fire: "3-2-1",
+          morale: "4+",
+          special: "Bala rasa"
+        },
+        {
+          label: "Cohetes Congreve",
+          name: "Batería de Cohetes Congreve",
+          type: "Artillería",
+          size: "Pequeña",
+          points: 32,
+          stamina: 2,
+          range: '60"',
+          clash: "1",
+          fire: "1",
+          morale: "4+",
+          special: "Cohetes"
+        }
+      ],
+      "Prusia": [
+        {
+          label: "Infantería de Línea Prusiana",
+          name: "Regimiento de Infantería Prusiana",
+          type: "Infantería",
+          size: "Estándar",
+          points: 40,
+          stamina: 3,
+          range: '18"',
+          clash: "6",
+          fire: "3",
+          morale: "4+",
+          special: "Formar cuadro, Valiente"
+        },
+        {
+          label: "Jäger / Cazadores",
+          name: "Jäger Prusianos",
+          type: "Infantería",
+          size: "Pequeña",
+          points: 30,
+          stamina: 2,
+          range: '24"',
+          clash: "4",
+          fire: "2",
+          morale: "4+",
+          special: "Incursores"
+        },
+        {
+          label: "Landwehr",
+          name: "Batallón de Landwehr",
+          type: "Infantería",
+          size: "Estándar",
+          points: 32,
+          stamina: 3,
+          range: '18"',
+          clash: "5",
+          fire: "2",
+          morale: "5+",
+          special: "Bisoños, Dudoso"
+        },
+        {
+          label: "Caballería de Reserva / Húsares",
+          name: "Húsares de la Muerte / Reserva",
+          type: "Caballería",
+          size: "Estándar",
+          points: 52,
+          stamina: 3,
+          range: "-",
+          clash: "7",
+          fire: "-",
+          morale: "4+",
+          special: "Carga decidida"
+        },
+        {
+          label: "Ulanos Prusianos",
+          name: "Regimiento de Ulanos",
+          type: "Caballería",
+          size: "Pequeña",
+          points: 40,
+          stamina: 2,
+          range: "-",
+          clash: "6",
+          fire: "-",
+          morale: "4+",
+          special: "Lanceros"
+        },
+        {
+          label: "Artillería Prusiana",
+          name: "Batería de Artillería Prusiana",
+          type: "Artillería",
+          size: "Estándar",
+          points: 30,
+          stamina: 2,
+          range: '48"',
+          clash: "1",
+          fire: "3-2-1",
+          morale: "4+",
+          special: "Bala rasa"
+        }
+      ]
+    };
 
     const STORAGE_KEY = "bp_epic_waterloo_army_v1";
 
@@ -662,6 +844,8 @@
       document.getElementById("armyName").value = army.name || "";
       document.getElementById("armyFaction").value = army.faction || "Francia";
       document.getElementById("pointsLimit").value = army.pointsLimit || 1500;
+      applyFactionTheme(army.faction || "Francia");
+      initTemplates();
 
       const container = document.getElementById("brigadesContainer");
       container.innerHTML = "";
@@ -825,6 +1009,42 @@
     /* =========================================================================
        6. GESTIÓN DE METADATOS, BRIGADAS, UNIDADES Y ARCHIVOS
        ========================================================================= */
+    function applyFactionTheme(faction) {
+      const header = document.querySelector(".imperial-header");
+      if (!header) return;
+      if (faction === "Gran Bretaña y Aliados") {
+        header.style.background = "linear-gradient(135deg, #6b1818 0%, #8f2626 55%, #4d1010 100%)";
+      } else if (faction === "Prusia") {
+        header.style.background = "linear-gradient(135deg, #1b222c 0%, #2d3748 55%, #11161d 100%)";
+      } else {
+        header.style.background = "linear-gradient(135deg, #1b2f4b 0%, #243e63 55%, #16263d 100%)";
+      }
+    }
+
+    function handleFactionChange() {
+      const previousFaction = army.faction;
+      const newFaction = document.getElementById("armyFaction").value;
+      const defaultNames = {
+        "Francia": "Mi Ejército de Waterloo",
+        "Gran Bretaña y Aliados": "Ejército Anglo-Aliado de Wellington",
+        "Prusia": "Ejército Prusiano de Blücher"
+      };
+
+      if (
+        !army.name ||
+        army.name === defaultNames[previousFaction] ||
+        army.name === "Mi Ejército de Waterloo"
+      ) {
+        army.name = defaultNames[newFaction] || "Mi Ejército de Waterloo";
+        document.getElementById("armyName").value = army.name;
+      }
+
+      updateArmyMeta();
+      applyFactionTheme(newFaction);
+      initTemplates();
+      showToast(`Facción cambiada a ${newFaction}`);
+    }
+
     function updateArmyMeta() {
       army.name = document.getElementById("armyName").value;
       army.faction = document.getElementById("armyFaction").value;
@@ -878,8 +1098,11 @@
 
     function initTemplates() {
       const container = document.getElementById("templateButtons");
+      if (!container) return;
+      const activeFaction = army.faction || "Francia";
+      const templates = FACTION_TEMPLATES[activeFaction] || FACTION_TEMPLATES["Francia"];
       container.innerHTML = "";
-      UNIT_TEMPLATES.forEach((tpl, idx) => {
+      templates.forEach((tpl, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "btn-outline px-2.5 py-1 rounded text-xs font-semibold cursor-pointer";
@@ -890,7 +1113,9 @@
     }
 
     function applyTemplate(idx) {
-      const tpl = UNIT_TEMPLATES[idx];
+      const activeFaction = army.faction || "Francia";
+      const templates = FACTION_TEMPLATES[activeFaction] || FACTION_TEMPLATES["Francia"];
+      const tpl = templates[idx];
       if (!tpl) return;
       document.getElementById("unitName").value = tpl.name;
       document.getElementById("unitType").value = tpl.type;
